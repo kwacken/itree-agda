@@ -9,8 +9,8 @@ open import ITree.Base
 open import Size
 open import Level
 open import Relation.Binary
-open import Codata.Thunk
-open import Function
+open import Codata.Sized.Thunk
+open import Function hiding (force)
 open import Relation.Binary.PropositionalEquality as Eq using (_≡_)
 
 open import Algebraic.Core
@@ -21,7 +21,7 @@ open import Algebraic.Iterable
 --open import ITree.Bisimulation.Properties E
 
 open import Data.Sum
-open import Codata.Thunk
+open import Codata.Sized.Thunk
 
 interpret : ∀ {c} {E : Signature c}
          → ∀ {e} {M : Πℓ e} → ⦃ iter : RawIterable M ⦄

@@ -4,8 +4,8 @@ module ITree.Bisimulation.Properties where
 
 open import Level
 open import Size
-open import Codata.Thunk
-open import Function
+open import Codata.Sized.Thunk
+open import Function hiding (force)
 open import Relation.Binary
 open import Relation.Binary.PropositionalEquality as Eq using (_≡_)
 

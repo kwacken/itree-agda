@@ -6,8 +6,8 @@ module ITree.Base where
 
 open import Level
 open import Size
-open import Codata.Thunk
-open import Function
+open import Codata.Sized.Thunk
+open import Function hiding (force)
 open import Data.Sum
 
 open import Algebraic.Core

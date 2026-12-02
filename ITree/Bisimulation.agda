@@ -4,8 +4,8 @@ module ITree.Bisimulation where
 
 open import Level
 open import Size
-open import Codata.Thunk
-open import Function
+open import Codata.Sized.Thunk
+open import Function hiding (force)
 open import Relation.Binary
 open import Relation.Binary.PropositionalEquality as Eq using (_≡_)
 
@@ -24,7 +24,7 @@ private
 -- Strong
 
 module _ {e} (E : Signature e) where
-  data Strong {r} (R : REL A B r) i : REL (ITree ∞ E A) (ITree ∞ E B) (e ⊔ r) where
+  data Strong {a b r} {A : Set a} {B : Set b} (R : REL A B r) i : REL (ITree ∞ E A) (ITree ∞ E B) (a ⊔ b ⊔ suc e ⊔ r) where
     ≅-pure : ∀ {a b}
           → (r : R a b)
           → Strong R i (Pure a) (Pure b)
@@ -37,7 +37,7 @@ module _ {e} (E : Signature e) where
           → Strong R i (Bind e k₁) (Bind e k₂)
 
 
-  data Weak {r} (R : REL A B r) i : REL (ITree ∞ E A) (ITree ∞ E B) (e ⊔ r) where
+  data Weak {a b r} {A : Set a} {B : Set b} (R : REL A B r) i : REL (ITree ∞ E A) (ITree ∞ E B) (a ⊔ b ⊔ suc e ⊔ r) where
     ≈-pure  : ∀ {a b} → (r : R a b) → Weak R i (Pure a) (Pure b)
     ≈-step  : ∀ {t₁  t₂} → (r : Thunk^R (Weak R) i t₁ t₂) → Weak R i (Step t₁) (Step t₂)
     ≈-stepₗ : ∀ {t₁ ot₂} → (r : Weak R i (force t₁) ot₂)  → Weak R i (Step t₁)      ot₂
@@ -48,10 +48,10 @@ module _ {e} (E : Signature e) where
 
 module _ {e} {E : Signature e} where
   infix 4 _⊢_≅[_]_ _≅[_]_
-  infix 4 _⊢_≅_ _≅_ _⊢_≅̂_ _≅̂_
+  infix 4 _⊢_≅_ _≅_
 
   infix 4 _⊢_≈[_]_ _≈[_]_
-  infix 4 _⊢_≈_ _≈_ _⊢_≈̂_ _≈̂_
+  infix 4 _⊢_≈_ _≈_
 
   _⊢_≅[_]_ : ∀ {r} → Size → ITree ∞ E A → REL A B r → ITree ∞ E B → Set _
   i ⊢ x ≅[ R ] y = Strong E R i x y

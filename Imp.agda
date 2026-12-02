@@ -6,7 +6,7 @@ open import Data.String
 open import Data.Unit hiding (_≟_)
 open import Level
 open import Size
-open import Function
+open import Function hiding (force)
 open import Data.Nat  hiding (_≟_)
 open import Data.Bool  hiding (_≟_)
 open import Data.Sum
@@ -116,7 +116,12 @@ module _ where
   h-imp-state (GetVar v)   = lookup-def v (V 0)
   h-imp-state (SetVar v x) = trigger (Insert v x)
 
-Env = String → Value
+open import Data.Maybe using (Maybe; just; nothing)
+
+Env = String → Maybe Value
+
+update : String → Maybe Value → Env → Env
+update k mv env k′ = if does (k′ ≟ k) then mv else env k′
 
 open import Algebraic.State
 
@@ -124,7 +129,9 @@ open import ITree.Interpret
 open import Data.Product
 
 handle-map : MapEvent ↝ StateT Env (ITree ∞ (λ _ → ⊤))
-handle-map = {!!}
+runStateT (handle-map (Insert k v)) env = Pure (tt , update k (just v) env)
+runStateT (handle-map (Lookup k))   env = Pure (env k , env)
+runStateT (handle-map (Remove k))   env = Pure (tt , update k nothing env)
 
 interp-map : ITree ∞ MapEvent ↝ StateT Env (ITree ∞ (const ⊤))
 interp-map = interpret handle-map
@@ -132,10 +139,9 @@ interp-map = interpret handle-map
 interp-imp : ITree ∞ ImpState ↝ StateT Env (ITree ∞ (const ⊤))
 interp-imp = interp-map ∘ interpret h-imp-state
 
-
--- `fact : Value → Stmt
--- `fact n = "input"  ≔ Lit n
---        ⇒ "output" ≔ Lit (V 1)
---        ⇒ `while ` "input" then (
---             "output" ≔ ` "output" `* ` "input"
---          ⇒ "input" ≔ ` "input" `- Lit (V 1))
+`fact : Value → Stmt
+`fact n = "input"  ≔ Lit n
+       ⇒ "output" ≔ Lit (V 1)
+       ⇒ `while ` "input" then (
+            "output" ≔ ` "output" `* ` "input"
+         ⇒ "input" ≔ ` "input" `- Lit (V 1))
